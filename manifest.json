@@ -1,6 +1,7 @@
 {
   "name": "QuizCraft AI",
   "short_name": "QuizCraft",
+  "description": "Generate subject-agnostic multiple-choice quizzes instantly from uploaded PDFs or any topic using AI.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
