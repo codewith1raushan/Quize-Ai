@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "QuizCraft AI",
   "short_name": "QuizCraft",
   "description": "Generate subject-agnostic multiple-choice quizzes instantly from uploaded PDFs or any topic using AI.",
