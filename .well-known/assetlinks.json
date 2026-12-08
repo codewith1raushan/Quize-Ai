@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.quizcraft_ai_raushan.twa",
+        "sha256_cert_fingerprints": ["25:12:C6:EA:3E:BD:3D:70:B3:95:AD:B5:9C:90:4D:C6:AE:37:D7:8A:41:F1:B2:AC:59:01:72:56:F0:F5:87:33"]
+      }
+    }]
