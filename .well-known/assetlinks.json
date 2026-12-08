@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "app.vercel.quizcraft_ai_raushan.twa",
-        "sha256_cert_fingerprints": ["25:12:C6:EA:3E:BD:3D:70:B3:95:AD:B5:9C:90:4D:C6:AE:37:D7:8A:41:F1:B2:AC:59:01:72:56:F0:F5:87:33"]
+        "sha256_cert_fingerprints": ["8D:44:D6:A8:74:69:18:50:70:7A:D6:8B:54:7A:DB:7F:B8:02:BC:8A:F5:63:54:A6:DA:46:47:FA:A3:46:6E:6B"]
       }
     }]
