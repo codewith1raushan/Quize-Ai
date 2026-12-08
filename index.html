@@ -6,7 +6,6 @@
   <title>QuizCraft AI - Smart MCQ Generator</title>
   <link rel="manifest" href="/manifest.json">
 
-
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -1343,11 +1342,10 @@
       settingsSavedNote.textContent = 'API Key cleared.';
       settingsSavedNote.classList.remove('hidden');
     });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
   </script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js');
-  }
-  </script>
-  
 </body>
 </html>
