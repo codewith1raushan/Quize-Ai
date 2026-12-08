@@ -836,7 +836,8 @@
         savedKey = (localStorage.getItem('quizcraft_gemini_api_key') || '').trim();
       } catch (_) {}
       const effectiveKey = savedKey || apiKey;
-      const apiUrl = '/api/generate';
+      const apiUrl = 'https://quizcraft-ai-raushan.vercel.app/api/generate';
+
 
       const languageInstruction =
         state.language === 'Hindi'
