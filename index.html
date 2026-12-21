@@ -795,18 +795,12 @@
       throw new Error('Network error while connecting to Gemini AI.');
     }
 
-    /**
-     * Resilient JSON parser: handles clean JSON arrays and also recovers
-     * complete question objects if a very long response gets truncated.
-     */
     function parseQuestionsResilient(rawText) {
       const cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
       try {
         const direct = JSON.parse(cleaned);
         if (Array.isArray(direct)) return direct;
-      } catch (_) {
-        // Fallback: extract complete JSON objects inside the array
-      }
+      } catch (_) {}
 
       const recovered = [];
       let depth = 0;
@@ -840,9 +834,7 @@
             try {
               const obj = JSON.parse(slice);
               recovered.push(obj);
-            } catch (_) {
-              // Skip malformed object
-            }
+            } catch (_) {}
             objStart = -1;
           }
         }
@@ -851,7 +843,7 @@
     }
 
     async function generateQuizFromGemini(excludeQuestions = []) {
-      const apiKey = ""; // Provided automatically by the runtime environment
+      const apiKey = "";
       let savedKey = "";
       try {
         savedKey = (localStorage.getItem('quizcraft_gemini_api_key') || '').trim();
@@ -945,7 +937,6 @@
         throw new Error('Received an invalid quiz format. Please try again.');
       }
 
-      // Sanitize and deduplicate questions
       const seen = new Set(excludeQuestions.map((q) => q.toLowerCase().trim()));
       const validQuestions = parsed
         .filter(
@@ -1031,27 +1022,23 @@
       const total = state.questions.length;
       state.hasAnsweredCurrent = false;
 
-      // Update header & progress
       questionCounter.textContent = `Question ${state.currentIndex + 1} / ${total}`;
       liveScore.textContent = state.score;
       const progressPercent = ((state.currentIndex + 1) / total) * 100;
       progressBar.style.width = `${progressPercent}%`;
 
-      // Animate question card slightly
       questionCard.classList.remove('animate-slide-up');
       void questionCard.offsetWidth;
       questionCard.classList.add('animate-slide-up');
 
       questionText.textContent = `${state.currentIndex + 1}. ${q.question}`;
 
-      // Reset feedback box & action buttons
       explanationBox.classList.add('hidden');
       skipBtn.disabled = false;
       skipBtn.classList.remove('opacity-40', 'cursor-not-allowed');
       nextBtn.disabled = true;
       nextBtnText.textContent = state.currentIndex === total - 1 ? 'View Results' : 'Next Question';
 
-      // Render 4 options
       optionsContainer.innerHTML = '';
       q.options.forEach((optText, idx) => {
         const btn = document.createElement('button');
@@ -1089,8 +1076,301 @@
         liveScore.textContent = state.score;
       }
 
-      // Style all option buttons
       const optionBtns = optionsContainer.querySelectorAll('.option-btn');
       optionBtns.forEach((btn, idx) => {
         btn.disabled = true;
-        btn.class
+        btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40');
+        const badge = btn.querySelector('.option-badge');
+
+        if (idx === q.correctIndex) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          badge.classList.remove('bg-slate-100', 'text-slate-700');
+          badge.classList.add('bg-emerald-600', 'text-white');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+          badge.classList.remove('bg-slate-100', 'text-slate-700');
+          badge.classList.add('bg-rose-600', 'text-white');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      explanationBox.classList.remove(
+        'hidden',
+        'bg-emerald-50',
+        'border-emerald-200',
+        'bg-rose-50',
+        'border-rose-200'
+      );
+
+      if (isCorrect) {
+        explanationBox.classList.add('bg-emerald-50', 'border-emerald-200');
+        feedbackIcon.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        feedbackTitle.textContent = 'Correct Answer!';
+        feedbackTitle.className = 'text-sm font-bold text-emerald-800';
+      } else {
+        explanationBox.classList.add('bg-rose-50', 'border-rose-200');
+        feedbackIcon.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        feedbackTitle.textContent = `Incorrect • Correct option is ${OPTION_LABELS[q.correctIndex]}`;
+        feedbackTitle.className = 'text-sm font-bold text-rose-800';
+      }
+
+      explanationText.textContent = q.explanation;
+
+      skipBtn.disabled = true;
+      skipBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      nextBtn.disabled = false;
+    }
+
+    skipBtn.addEventListener('click', () => {
+      if (state.hasAnsweredCurrent) return;
+      state.userAnswers[state.currentIndex] = null;
+      goToNextQuestion();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      goToNextQuestion();
+    });
+
+    finishQuizBtn.addEventListener('click', () => {
+      renderResults();
+    });
+
+    function goToNextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        renderResults();
+      }
+    }
+
+    // =========================================================================
+    // Result & Detailed Review Rendering
+    // =========================================================================
+    function renderResults() {
+      const total = state.questions.length;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let skippedCount = 0;
+
+      state.questions.forEach((q, idx) => {
+        const ans = state.userAnswers[idx];
+        if (ans === null || ans === undefined) {
+          skippedCount += 1;
+        } else if (ans === q.correctIndex) {
+          correctCount += 1;
+        } else {
+          wrongCount += 1;
+        }
+      });
+
+      const percent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      if (percent >= 85) {
+        resultEmoji.textContent = '🏆';
+        resultRemark.textContent = 'Outstanding Performance!';
+        resultSubtext.textContent = 'You have a strong command over this topic.';
+      } else if (percent >= 60) {
+        resultEmoji.textContent = '🎯';
+        resultRemark.textContent = 'Good Job!';
+        resultSubtext.textContent = 'Review the missed questions below to score even higher.';
+      } else if (percent >= 35) {
+        resultEmoji.textContent = '📚';
+        resultRemark.textContent = 'Keep Practicing!';
+        resultSubtext.textContent = 'Go through the explanations below and try again.';
+      } else {
+        resultEmoji.textContent = '💪';
+        resultRemark.textContent = 'Great Start!';
+        resultSubtext.textContent = 'Read the answer explanations carefully to build your concepts.';
+      }
+
+      finalScoreText.textContent = `${correctCount} / ${total}`;
+      finalPercentText.textContent = `(${percent}%)`;
+      statCorrect.textContent = correctCount;
+      statWrong.textContent = wrongCount;
+      statSkipped.textContent = skippedCount;
+
+      reviewList.innerHTML = '';
+      state.questions.forEach((q, idx) => {
+        const userAns = state.userAnswers[idx];
+        const isSkipped = userAns === null || userAns === undefined;
+        const isCorrect = !isSkipped && userAns === q.correctIndex;
+
+        const statusClasses = isCorrect
+          ? 'bg-emerald-100 text-emerald-700'
+          : isSkipped
+          ? 'bg-amber-100 text-amber-700'
+          : 'bg-rose-100 text-rose-700';
+
+        const statusLabel = isCorrect ? 'Correct' : isSkipped ? 'Skipped' : 'Wrong';
+
+        const details = document.createElement('details');
+        details.className = 'group rounded-2xl border border-slate-200 bg-slate-50/50 open:bg-white open:shadow-sm transition-all';
+
+        const summary = document.createElement('summary');
+        summary.className = 'list-none cursor-pointer p-4 flex items-start justify-between gap-3 select-none';
+
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex items-start gap-2.5 min-w-0';
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'text-xs font-bold text-slate-400 mt-1 shrink-0';
+        numSpan.textContent = `Q${idx + 1}.`;
+
+        const qSpan = document.createElement('span');
+        qSpan.className = 'text-sm font-semibold text-slate-800 leading-snug';
+        qSpan.textContent = q.question;
+
+        leftWrap.appendChild(numSpan);
+        leftWrap.appendChild(qSpan);
+
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = `text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${statusClasses}`;
+        badgeSpan.textContent = statusLabel;
+
+        summary.appendChild(leftWrap);
+        summary.appendChild(badgeSpan);
+
+        const body = document.createElement('div');
+        body.className = 'px-4 pb-4 pt-2 border-t border-slate-100 text-sm space-y-2';
+
+        const yourAnsP = document.createElement('p');
+        yourAnsP.className = 'text-slate-600';
+        yourAnsP.innerHTML = `<span class="font-bold text-slate-800">Your Answer:</span> `;
+        const yourAnsVal = document.createElement('span');
+        yourAnsVal.className = isCorrect ? 'text-emerald-700 font-semibold' : isSkipped ? 'text-amber-700 font-semibold' : 'text-rose-700 font-semibold';
+        yourAnsVal.textContent = isSkipped
+          ? 'Skipped'
+          : `${OPTION_LABELS[userAns]}. ${q.options[userAns]}`;
+        yourAnsP.appendChild(yourAnsVal);
+
+        const correctAnsP = document.createElement('p');
+        correctAnsP.className = 'text-slate-600';
+        correctAnsP.innerHTML = `<span class="font-bold text-slate-800">Correct Answer:</span> `;
+        const correctAnsVal = document.createElement('span');
+        correctAnsVal.className = 'text-emerald-700 font-semibold';
+        correctAnsVal.textContent = `${OPTION_LABELS[q.correctIndex]}. ${q.options[q.correctIndex]}`;
+        correctAnsP.appendChild(correctAnsVal);
+
+        const expP = document.createElement('p');
+        expP.className = 'text-slate-600 bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 text-xs sm:text-sm leading-relaxed';
+        expP.innerHTML = `<span class="font-bold text-indigo-900">Explanation:</span> `;
+        const expTextNode = document.createTextNode(q.explanation);
+        expP.appendChild(expTextNode);
+
+        body.appendChild(yourAnsP);
+        body.appendChild(correctAnsP);
+        body.appendChild(expP);
+
+        details.appendChild(summary);
+        details.appendChild(body);
+        reviewList.appendChild(details);
+      });
+
+      showScreen('result');
+    }
+
+    // Result Screen Action Buttons
+    retrySameQuizBtn.addEventListener('click', () => {
+      startQuiz();
+    });
+
+    generateMoreBtn.addEventListener('click', async () => {
+      hideError();
+      generateMoreBtn.disabled = true;
+      generateMoreText.textContent = 'Generating more...';
+      generateMoreSpinner.classList.remove('hidden');
+
+      try {
+        const moreQuestions = await generateQuizFromGemini(state.allAskedQuestions);
+        state.questions = moreQuestions;
+        state.allAskedQuestions = state.allAskedQuestions.concat(moreQuestions.map((q) => q.question));
+        startQuiz();
+      } catch (err) {
+        showError(err.message || 'Could not generate more unique questions from this content.');
+      } finally {
+        generateMoreBtn.disabled = false;
+        generateMoreText.textContent = 'Generate More Questions';
+        generateMoreSpinner.classList.add('hidden');
+      }
+    });
+
+    newQuizBtn.addEventListener('click', () => {
+      showScreen('setup');
+    });
+
+    // Optional API Key Settings Modal Handlers
+    openSettingsBtn.addEventListener('click', () => {
+      settingsSavedNote.classList.add('hidden');
+      try {
+        customApiKeyInput.value = localStorage.getItem('quizcraft_gemini_api_key') || '';
+      } catch (_) {
+        customApiKeyInput.value = '';
+      }
+      settingsModal.classList.remove('hidden');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+    });
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        settingsModal.classList.add('hidden');
+      }
+    });
+
+    saveApiKeyBtn.addEventListener('click', () => {
+      try {
+        localStorage.setItem('quizcraft_gemini_api_key', customApiKeyInput.value.trim());
+        settingsSavedNote.textContent = 'API Key saved! अब आप Chrome में क्विज़ बना सकते हैं।';
+        settingsSavedNote.classList.remove('hidden');
+      } catch (_) {
+        settingsSavedNote.textContent = 'Storage blocked by browser. Please host the file on a web server.';
+        settingsSavedNote.classList.remove('hidden');
+      }
+    });
+
+    clearApiKeyBtn.addEventListener('click', () => {
+      customApiKeyInput.value = '';
+      try {
+        localStorage.removeItem('quizcraft_gemini_api_key');
+      } catch (_) {}
+      settingsSavedNote.textContent = 'API Key cleared.';
+      settingsSavedNote.classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // PDF Text Extractor (Frontend - Supports up to 50 MB without Error 413)
+    // =========================================================================
+    async function extractTextFromPDF(file) {
+      if (file.size > MAX_PDF_SIZE_BYTES) {
+        throw new Error('PDF 50 MB se badi nahi honi chahiye.');
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((item) => item.str).join(' ');
+        fullText += pageText + '\n';
+      }
+
+      return fullText.trim();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
+  </script>
+
+</body>
+</html>
