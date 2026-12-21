@@ -15,7 +15,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter + Noto Sans Devanagari for crisp English & Hindi typography -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -67,7 +67,6 @@
     <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5 cursor-pointer" id="brandHomeBtn" title="Go to Setup">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
-          <!-- Sparkles / Quiz Icon -->
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
           </svg>
@@ -79,18 +78,6 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          id="openSettingsBtn"
-          title="API Key Settings (for Chrome / External Browser)"
-          class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
-          </svg>
-          <span class="hidden sm:inline">API Key</span>
-        </button>
-
         <button id="headerNewQuizBtn" class="hidden text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-2 rounded-xl transition-colors">
           + New Quiz
         </button>
@@ -101,7 +88,7 @@
   <!-- Main Content Container -->
   <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
-    <!-- Inline Error / Notification Banner (No alert() used) -->
+    <!-- Inline Error / Notification Banner -->
     <div id="errorBanner" class="hidden mb-6 rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 animate-fade-in">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -144,7 +131,6 @@
             placeholder="e.g., Class 12 Hindi - बातचीत, Physics - Electricity, Indian History"
             class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all"
           />
-          <!-- Quick Example Chips -->
           <div class="flex flex-wrap gap-2 mt-2.5">
             <span class="text-xs font-medium text-slate-400 self-center mr-1">Try:</span>
             <button type="button" class="topic-chip text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-full transition-colors">Class 12 Hindi - बातचीत</button>
@@ -161,7 +147,6 @@
           </label>
           <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
 
-          <!-- Dropzone Area -->
           <div
             id="pdfDropzone"
             class="rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/30 hover:bg-indigo-50/60 hover:border-indigo-400 p-5 text-center transition-all cursor-pointer"
@@ -183,7 +168,6 @@
             </div>
           </div>
 
-          <!-- Selected PDF File Badge -->
           <div
             id="pdfFileBadge"
             class="hidden mt-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 flex items-center justify-between gap-3 animate-fade-in"
@@ -229,9 +213,8 @@
           ></textarea>
         </div>
 
-        <!-- Options Grid: Language & Difficulty (Auto Maximum Questions Mode) -->
+        <!-- Options Grid: Language & Difficulty -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <!-- Language Selector -->
           <div>
             <label class="block text-sm font-bold text-slate-800 mb-2">Language</label>
             <div class="grid grid-cols-3 gap-2" id="languageGroup">
@@ -247,7 +230,6 @@
             </div>
           </div>
 
-          <!-- Difficulty Selector -->
           <div>
             <label class="block text-sm font-bold text-slate-800 mb-2">Difficulty</label>
             <div class="grid grid-cols-3 gap-2" id="difficultyGroup">
@@ -289,7 +271,6 @@
           <svg id="generateBtnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
           </svg>
-          <!-- Loading Spinner -->
           <svg id="generateSpinner" class="hidden animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -300,7 +281,6 @@
 
     <!-- ==================== 2. INTERACTIVE QUIZ SCREEN ==================== -->
     <section id="quizScreen" class="hidden animate-fade-in">
-      <!-- Top Quiz Status Bar -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2 min-w-0">
@@ -327,18 +307,10 @@
         </div>
       </div>
 
-      <!-- Question Card -->
       <div id="questionCard" class="bg-white rounded-3xl shadow-xl shadow-indigo-100/50 border border-slate-100 p-5 sm:p-8 animate-slide-up">
-        <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
-          <!-- Question injected here -->
-        </h3>
+        <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6"></h3>
+        <div id="optionsContainer" class="space-y-3"></div>
 
-        <!-- 4 Option Buttons -->
-        <div id="optionsContainer" class="space-y-3">
-          <!-- Options injected dynamically -->
-        </div>
-
-        <!-- Instant Feedback & Explanation Box -->
         <div id="explanationBox" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border animate-fade-in">
           <div class="flex items-center gap-2 mb-1.5">
             <span id="feedbackIcon"></span>
@@ -347,7 +319,6 @@
           <p id="explanationText" class="text-sm text-slate-700 leading-relaxed"></p>
         </div>
 
-        <!-- Action Buttons: Skip & Next -->
         <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
           <button
             type="button"
@@ -374,19 +345,16 @@
 
     <!-- ==================== 3. RESULT & REVIEW SCREEN ==================== -->
     <section id="resultScreen" class="hidden animate-fade-in space-y-6">
-      <!-- Score Summary Card -->
       <div class="bg-white rounded-3xl shadow-xl shadow-indigo-100/60 border border-slate-100 p-6 sm:p-8 text-center">
         <div id="resultEmoji" class="text-5xl mb-3">🏆</div>
         <h2 id="resultRemark" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Outstanding Work!</h2>
         <p id="resultSubtext" class="text-sm sm:text-base text-slate-500 mt-1 mb-6">Here is how you performed on this quiz.</p>
 
-        <!-- Big Score & Percentage -->
         <div class="inline-flex items-baseline gap-2 bg-indigo-50/80 border border-indigo-100 px-6 py-3 rounded-2xl mb-6">
           <span id="finalScoreText" class="text-3xl sm:text-4xl font-extrabold text-indigo-700">8 / 10</span>
           <span id="finalPercentText" class="text-lg font-bold text-indigo-500">(80%)</span>
         </div>
 
-        <!-- Mini Stats Grid -->
         <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-7">
           <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-3">
             <div id="statCorrect" class="text-xl font-extrabold text-emerald-700">0</div>
@@ -402,7 +370,6 @@
           </div>
         </div>
 
-        <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -432,90 +399,37 @@
         </div>
       </div>
 
-      <!-- Detailed Review Section -->
       <div class="bg-white rounded-3xl shadow-lg shadow-slate-100 border border-slate-100 p-5 sm:p-7">
         <div class="flex items-center justify-between mb-5">
           <h3 class="text-lg font-extrabold text-slate-900">Answer Review</h3>
           <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Click any item to expand</span>
         </div>
-        <div id="reviewList" class="space-y-3">
-          <!-- Review items injected here -->
-        </div>
+        <div id="reviewList" class="space-y-3"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Optional API Key Settings Modal (For running outside Canvas in Chrome) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-md w-full p-6 space-y-4 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">Gemini API Key (Optional)</h3>
-        <button type="button" id="closeSettingsBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        अगर आप इस ऐप को <b>Chrome</b> या अपने फोन में सीधे चला रहे हैं, तो Google AI Studio (aistudio.google.com) से अपनी फ्री Gemini API Key यहाँ डालकर सेव करें।
-      </p>
-      <div>
-        <label for="customApiKeyInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-          Your Gemini API Key
-        </label>
-        <input
-          type="password"
-          id="customApiKeyInput"
-          placeholder="AIzaSy..."
-          class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none"
-        />
-      </div>
-      <p id="settingsSavedNote" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" id="clearApiKeyBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs sm:text-sm font-semibold">
-          Clear
-        </button>
-        <button type="button" id="saveApiKeyBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-100">
-          Save Key
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // =========================================================================
-    // Application State
-    // =========================================================================
     const state = {
       topic: '',
       notes: '',
-      pdfFile: null, // { name, size, text }
+      pdfFile: null,
       language: 'English',
       difficulty: 'Medium',
-      questions: [], // Array of { question, options: [4], correctIndex, explanation }
-      allAskedQuestions: [], // Track previously generated questions for "Generate More"
+      questions: [],
+      allAskedQuestions: [],
       currentIndex: 0,
       score: 0,
-      userAnswers: [], // Array of selectedIndex (0-3) or null if skipped
+      userAnswers: [],
       hasAnsweredCurrent: false,
     };
 
-    const MAX_PDF_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+    const MAX_PDF_SIZE_BYTES = 50 * 1024 * 1024;
     const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
-    // =========================================================================
-    // DOM Element References
-    // =========================================================================
     const brandHomeBtn = document.getElementById('brandHomeBtn');
     const headerNewQuizBtn = document.getElementById('headerNewQuizBtn');
-    const openSettingsBtn = document.getElementById('openSettingsBtn');
-    const settingsModal = document.getElementById('settingsModal');
-    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-    const customApiKeyInput = document.getElementById('customApiKeyInput');
-    const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
-    const clearApiKeyBtn = document.getElementById('clearApiKeyBtn');
-    const settingsSavedNote = document.getElementById('settingsSavedNote');
     const errorBanner = document.getElementById('errorBanner');
     const errorMessage = document.getElementById('errorMessage');
     const closeErrorBtn = document.getElementById('closeErrorBtn');
@@ -524,7 +438,6 @@
     const quizScreen = document.getElementById('quizScreen');
     const resultScreen = document.getElementById('resultScreen');
 
-    // Setup Form Elements
     const setupForm = document.getElementById('setupForm');
     const topicInput = document.getElementById('topicInput');
     const topicRequiredStar = document.getElementById('topicRequiredStar');
@@ -532,7 +445,6 @@
     const notesInput = document.getElementById('notesInput');
     const notesCharCount = document.getElementById('notesCharCount');
 
-    // PDF Upload Elements
     const pdfInput = document.getElementById('pdfInput');
     const pdfDropzone = document.getElementById('pdfDropzone');
     const uploadPdfBtn = document.getElementById('uploadPdfBtn');
@@ -541,13 +453,11 @@
     const pdfFileSize = document.getElementById('pdfFileSize');
     const removePdfBtn = document.getElementById('removePdfBtn');
 
-    // Generate Button Elements
     const generateBtn = document.getElementById('generateBtn');
     const generateBtnText = document.getElementById('generateBtnText');
     const generateBtnIcon = document.getElementById('generateBtnIcon');
     const generateSpinner = document.getElementById('generateSpinner');
 
-    // Quiz Screen Elements
     const questionCounter = document.getElementById('questionCounter');
     const quizTopicBadge = document.getElementById('quizTopicBadge');
     const liveScore = document.getElementById('liveScore');
@@ -564,7 +474,6 @@
     const nextBtn = document.getElementById('nextBtn');
     const nextBtnText = document.getElementById('nextBtnText');
 
-    // Result Screen Elements
     const resultEmoji = document.getElementById('resultEmoji');
     const resultRemark = document.getElementById('resultRemark');
     const resultSubtext = document.getElementById('resultSubtext');
@@ -580,9 +489,6 @@
     const generateMoreSpinner = document.getElementById('generateMoreSpinner');
     const newQuizBtn = document.getElementById('newQuizBtn');
 
-    // =========================================================================
-    // UI Helpers
-    // =========================================================================
     function showError(msg) {
       errorMessage.textContent = msg;
       errorBanner.classList.remove('hidden');
@@ -634,9 +540,6 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    // =========================================================================
-    // Setup Screen Interactions (Chips, Notes, Selectors, PDF Upload)
-    // =========================================================================
     document.querySelectorAll('.topic-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         topicInput.value = chip.textContent.trim();
@@ -669,7 +572,6 @@
     brandHomeBtn.addEventListener('click', () => showScreen('setup'));
     headerNewQuizBtn.addEventListener('click', () => showScreen('setup'));
 
-    // PDF Upload Handlers
     function updatePdfUI() {
       if (state.pdfFile) {
         pdfDropzone.classList.add('hidden');
@@ -766,17 +668,12 @@
       updatePdfUI();
     });
 
-    // =========================================================================
-    // Gemini API Integration with Exponential Backoff & Resilient JSON Parsing
-    // =========================================================================
     async function fetchWithBackoff(url, options, maxRetries = 4) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
           const response = await fetch(url, options);
-          if (response.ok) {
-            return response;
-          }
+          if (response.ok) return response;
           const isRetryable = response.status === 429 || response.status >= 500;
           if (!isRetryable || attempt === maxRetries) {
             let errDetail = `API Error (${response.status})`;
@@ -843,12 +740,6 @@
     }
 
     async function generateQuizFromGemini(excludeQuestions = []) {
-      const apiKey = "";
-      let savedKey = "";
-      try {
-        savedKey = (localStorage.getItem('quizcraft_gemini_api_key') || '').trim();
-      } catch (_) {}
-      const effectiveKey = savedKey || apiKey;
       const apiUrl = '/api/generate';
 
       const languageInstruction =
@@ -969,9 +860,6 @@
       return validQuestions;
     }
 
-    // =========================================================================
-    // Quiz Lifecycle & Rendering
-    // =========================================================================
     setupForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideError();
@@ -992,12 +880,7 @@
         state.allAskedQuestions = questions.map((q) => q.question);
         startQuiz();
       } catch (err) {
-        const msg = err.message || 'Something went wrong while generating the quiz. Please try again.';
-        if (/permission|403|api key|unregistered/i.test(msg)) {
-          showError(`${msg} — अगर आप इसे Chrome में चला रहे हैं, तो ऊपर "API Key" बटन पर क्लिक करके अपनी फ्री Gemini API Key डालें।`);
-        } else {
-          showError(msg);
-        }
+        showError(err.message || 'Something went wrong while generating the quiz. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -1149,9 +1032,6 @@
       }
     }
 
-    // =========================================================================
-    // Result & Detailed Review Rendering
-    // =========================================================================
     function renderResults() {
       const total = state.questions.length;
       let correctCount = 0;
@@ -1275,7 +1155,6 @@
       showScreen('result');
     }
 
-    // Result Screen Action Buttons
     retrySameQuizBtn.addEventListener('click', () => {
       startQuiz();
     });
@@ -1304,50 +1183,6 @@
       showScreen('setup');
     });
 
-    // Optional API Key Settings Modal Handlers
-    openSettingsBtn.addEventListener('click', () => {
-      settingsSavedNote.classList.add('hidden');
-      try {
-        customApiKeyInput.value = localStorage.getItem('quizcraft_gemini_api_key') || '';
-      } catch (_) {
-        customApiKeyInput.value = '';
-      }
-      settingsModal.classList.remove('hidden');
-    });
-
-    closeSettingsBtn.addEventListener('click', () => {
-      settingsModal.classList.add('hidden');
-    });
-
-    settingsModal.addEventListener('click', (e) => {
-      if (e.target === settingsModal) {
-        settingsModal.classList.add('hidden');
-      }
-    });
-
-    saveApiKeyBtn.addEventListener('click', () => {
-      try {
-        localStorage.setItem('quizcraft_gemini_api_key', customApiKeyInput.value.trim());
-        settingsSavedNote.textContent = 'API Key saved! अब आप Chrome में क्विज़ बना सकते हैं।';
-        settingsSavedNote.classList.remove('hidden');
-      } catch (_) {
-        settingsSavedNote.textContent = 'Storage blocked by browser. Please host the file on a web server.';
-        settingsSavedNote.classList.remove('hidden');
-      }
-    });
-
-    clearApiKeyBtn.addEventListener('click', () => {
-      customApiKeyInput.value = '';
-      try {
-        localStorage.removeItem('quizcraft_gemini_api_key');
-      } catch (_) {}
-      settingsSavedNote.textContent = 'API Key cleared.';
-      settingsSavedNote.classList.remove('hidden');
-    });
-
-    // =========================================================================
-    // PDF Text Extractor (Frontend - Supports up to 50 MB without Error 413)
-    // =========================================================================
     async function extractTextFromPDF(file) {
       if (file.size > MAX_PDF_SIZE_BYTES) {
         throw new Error('PDF 50 MB se badi nahi honi chahiye.');
