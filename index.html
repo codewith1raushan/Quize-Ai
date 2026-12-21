@@ -1362,6 +1362,26 @@
       settingsSavedNote.textContent = 'API Key cleared.';
       settingsSavedNote.classList.remove('hidden');
     });
+    async function extractTextFromPDF(file) {
+  // 50 MB size limit check
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error("PDF 50 MB se badi nahi honi chahiye.");
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let fullText = "";
+
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const pageText = content.items.map(item => item.str).join(" ");
+    fullText += pageText + "\n";
+  }
+
+  return fullText.trim();
+}
+
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js');
