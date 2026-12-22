@@ -143,7 +143,7 @@
         <!-- PDF Upload Button & Dropzone -->
         <div>
           <label class="block text-sm font-bold text-slate-800 mb-2">
-            Upload PDF Document <span class="text-xs font-normal text-slate-400">(Optional • Max 50 MB)</span>
+            Upload PDF Document <span class="text-xs font-normal text-slate-400">(Optional • Text &amp; Scanned PDFs Supported • Max 50 MB)</span>
           </label>
           <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
 
@@ -577,7 +577,11 @@
         pdfDropzone.classList.add('hidden');
         pdfFileBadge.classList.remove('hidden');
         pdfFileName.textContent = state.pdfFile.name;
-        pdfFileSize.textContent = formatFileSize(state.pdfFile.size);
+        const modeLabel =
+          state.pdfFile.type === 'images'
+            ? ` • Scanned (${state.pdfFile.images.length} pages ready)`
+            : ' • Text PDF';
+        pdfFileSize.textContent = formatFileSize(state.pdfFile.size) + modeLabel;
         topicRequiredStar.classList.add('hidden');
         topicOptionalHint.classList.remove('hidden');
       } else {
@@ -588,6 +592,59 @@
         topicRequiredStar.classList.remove('hidden');
         topicOptionalHint.classList.add('hidden');
       }
+    }
+
+    async function extractPdfContent(file) {
+      if (file.size > MAX_PDF_SIZE_BYTES) {
+        throw new Error('PDF 50 MB se badi nahi honi chahiye.');
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+
+      // Step 1: Pehle normal selectable text nikalne ki koshish karein
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((item) => item.str).join(' ');
+        fullText += pageText + '\n';
+      }
+
+      if (fullText.trim().length > 50) {
+        return { type: 'text', text: fullText.trim(), images: [] };
+      }
+
+      // Step 2: Scanned/Image PDF fallback -> Pages ko compressed JPEG mein convert karein
+      const images = [];
+      let totalBase64Bytes = 0;
+      const MAX_PAYLOAD_BYTES = 3.5 * 1024 * 1024; // Vercel 4.5MB limit se safe rehne ke liye
+      const maxPages = Math.min(pdf.numPages, 35);
+
+      for (let i = 1; i <= maxPages; i++) {
+        pdfFileName.textContent = `Scanning image page ${i} of ${maxPages}...`;
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 0.75 });
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.45);
+        const base64Data = dataUrl.split(',')[1];
+
+        if (totalBase64Bytes + base64Data.length > MAX_PAYLOAD_BYTES) {
+          break;
+        }
+
+        images.push(base64Data);
+        totalBase64Bytes += base64Data.length;
+      }
+
+      return { type: 'images', text: '', images };
     }
 
     async function handlePdfFile(file) {
@@ -606,23 +663,26 @@
       }
 
       try {
-        pdfFileName.textContent = 'Extracting text from PDF...';
+        pdfFileName.textContent = 'Reading PDF...';
         pdfFileSize.textContent = formatFileSize(file.size);
         pdfDropzone.classList.add('hidden');
         pdfFileBadge.classList.remove('hidden');
 
-        const extractedText = await extractTextFromPDF(file);
-        if (!extractedText) {
+        const extracted = await extractPdfContent(file);
+
+        if (extracted.type === 'images' && extracted.images.length === 0) {
           state.pdfFile = null;
           updatePdfUI();
-          showError('Is PDF mein selectable text nahi mila (ye scanned photo wali PDF ho sakti hai).');
+          showError('PDF pages read nahi ho paaye. Kripya dusri PDF try karein.');
           return;
         }
 
         state.pdfFile = {
           name: file.name,
           size: file.size,
-          text: extractedText,
+          type: extracted.type,
+          text: extracted.text,
+          images: extracted.images,
         };
         updatePdfUI();
       } catch (err) {
@@ -778,9 +838,20 @@
 
       const userParts = [{ text: userQuery }];
       if (state.pdfFile) {
-        userParts.push({
-          text: `\n\n--- PDF CONTENT (${state.pdfFile.name}) ---\n${state.pdfFile.text.slice(0, 100000)}`,
-        });
+        if (state.pdfFile.type === 'images') {
+          state.pdfFile.images.forEach((base64Img) => {
+            userParts.push({
+              inlineData: {
+                mimeType: 'image/jpeg',
+                data: base64Img,
+              },
+            });
+          });
+        } else {
+          userParts.push({
+            text: `\n\n--- PDF CONTENT (${state.pdfFile.name}) ---\n${state.pdfFile.text.slice(0, 100000)}`,
+          });
+        }
       }
 
       const payload = {
@@ -1182,25 +1253,6 @@
     newQuizBtn.addEventListener('click', () => {
       showScreen('setup');
     });
-
-    async function extractTextFromPDF(file) {
-      if (file.size > MAX_PDF_SIZE_BYTES) {
-        throw new Error('PDF 50 MB se badi nahi honi chahiye.');
-      }
-
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        const pageText = content.items.map((item) => item.str).join(' ');
-        fullText += pageText + '\n';
-      }
-
-      return fullText.trim();
-    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js');
